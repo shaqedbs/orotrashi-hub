@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>מרכז ההוראה והניהול — בית ספר אורות רש"י</title>
+  <meta name="description" content="מרכז החומרים, משחקי הפרשה, חדרי הבריחה ודפי הקשר של הרב שקד בן סימון — בית ספר אורות רש&quot;י"/>
+  <meta name="theme-color" content="#102A43"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="אורות רש&quot;י"/>
+
+  <link rel="manifest" href="./manifest.json"/>
+  <link rel="icon" type="image/svg+xml" href="./icons/icon-512.svg"/>
+  <link rel="apple-touch-icon" href="./icons/icon-192.png"/>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Heebo:wght@400;500;600;700;800&family=Rubik:wght@600;700;800&display=swap" rel="stylesheet"/>
+
+  <link rel="stylesheet" href="./css/styles.css"/>
+</head>
+<body>
+  <div id="app-root"></div>
+  <div id="hub-modal-root"></div>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- אופציונלי: תצוגה מקדימה מובנית לקבצי Word (.docx) ישירות בתוך האתר -->
+  <script defer src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/parasha.js"></script>
+  <script src="./js/categorize.js"></script>
+  <script src="./js/qr.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/ui-modals.js"></script>
+  <script src="./js/ui-teacher.js"></script>
+  <script src="./js/ui-portal.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#173A5E"/>
+      <stop offset="100%" stop-color="#0B1F36"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F2D27A"/>
+      <stop offset="50%" stop-color="#D4A643"/>
+      <stop offset="100%" stop-color="#B08124"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="url(#gold)" stroke-width="5" stroke-opacity="0.45"/>
+  <!-- Radiant light rays (אורות) -->
+  <g stroke="url(#gold)" stroke-width="8" stroke-linecap="round" opacity="0.9">
+    <line x1="256" y1="78" x2="256" y2="122"/>
+    <line x1="178" y1="104" x2="202" y2="140"/>
+    <line x1="334" y1="104" x2="310" y2="140"/>
+    <line x1="126" y1="158" x2="162" y2="178"/>
+    <line x1="386" y1="158" x2="350" y2="178"/>
+  </g>
+  <!-- Golden Sun / Light orb -->
+  <circle cx="256" cy="184" r="34" fill="url(#gold)"/>
+  <!-- Open Book -->
+  <path d="M96 248 C144 232, 212 242, 256 274 C300 242, 368 232, 416 248 L416 392 C368 376, 300 386, 256 416 C212 386, 144 376, 96 392 Z" fill="#FAF8F4" fill-opacity="0.96"/>
+  <path d="M256 274 L256 416" stroke="#102A43" stroke-width="6" stroke-linecap="round"/>
+  <!-- Subtle page lines -->
+  <g stroke="#102A43" stroke-width="7" stroke-linecap="round" opacity="0.28">
+    <line x1="132" y1="286" x2="222" y2="296"/>
+    <line x1="132" y1="320" x2="222" y2="330"/>
+    <line x1="132" y1="354" x2="210" y2="362"/>
+    <line x1="380" y1="286" x2="290" y2="296"/>
+    <line x1="380" y1="320" x2="290" y2="330"/>
+    <line x1="380" y1="354" x2="302" y2="362"/>
+  </g>
+</svg>

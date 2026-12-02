@@ -1,0 +1,1509 @@
+/* ==========================================================================
+   אורות רש"י — מרכז ההוראה והניהול + אזורי תלמידים והורים
+   עיצוב מוקפד, נקי, מהיר ומותאם ל-RTL מלא (מחשב, לוח חכם ומובייל)
+   ========================================================================== */
+
+:root {
+  /* Teacher Palette: Deep Royal Navy, Warm Cream & Antique Gold */
+  --navy-950: #0B1D30;
+  --navy-900: #102A43;
+  --navy-800: #1A3A5C;
+  --navy-700: #244D78;
+  --navy-100: #E6EFF7;
+  --navy-50: #F2F7FB;
+
+  --cream-50: #FDFCF9;
+  --cream-100: #FAF7F0;
+  --cream-200: #F2ECE0;
+  --cream-300: #E4DAC6;
+
+  --gold-600: #9E731D;
+  --gold-500: #C4922B;
+  --gold-400: #D9AC4A;
+  --gold-100: #FBF4E2;
+
+  --ink-900: #142230;
+  --ink-700: #33485E;
+  --ink-500: #5B7086;
+  --ink-400: #8295A8;
+
+  --surface: #FFFFFF;
+  --border: #E5E0D5;
+  --border-strong: #D2C9B8;
+
+  --success: #15803D;
+  --success-bg: #ECFDF3;
+  --danger: #B91C1C;
+  --danger-bg: #FEF2F2;
+  --warn: #B45309;
+  --warn-bg: #FFFBEB;
+  --info: #0369A1;
+  --info-bg: #F0F9FF;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+
+  --shadow-xs: 0 1px 2px rgba(16, 42, 67, 0.05);
+  --shadow-sm: 0 2px 8px rgba(16, 42, 67, 0.06), 0 1px 2px rgba(16, 42, 67, 0.04);
+  --shadow-md: 0 10px 28px rgba(16, 42, 67, 0.10), 0 2px 6px rgba(16, 42, 67, 0.05);
+  --shadow-lg: 0 20px 52px rgba(11, 29, 48, 0.18);
+
+  --font-sans: 'Heebo', 'Assistant', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Rubik', 'Heebo', system-ui, sans-serif;
+
+  --sidebar-w: 272px;
+  --topbar-h: 68px;
+  --font-scale: 1;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: calc(16px * var(--font-scale));
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--cream-100);
+  color: var(--ink-900);
+  line-height: 1.55;
+  direction: rtl;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* ==================== מצבי נגישות ==================== */
+body.a11y-lg { --font-scale: 1.14; }
+body.a11y-xl { --font-scale: 1.28; }
+body.a11y-readable {
+  letter-spacing: 0.025em;
+  word-spacing: 0.08em;
+  line-height: 1.75;
+}
+body.a11y-links a,
+body.a11y-links button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+body.a11y-contrast {
+  --cream-100: #FFFFFF;
+  --cream-50: #FFFFFF;
+  --cream-200: #F0F0F0;
+  --surface: #FFFFFF;
+  --ink-900: #000000;
+  --ink-700: #111111;
+  --ink-500: #222222;
+  --border: #222222;
+  --navy-900: #000000;
+  --navy-800: #0A0A0A;
+  --gold-500: #8A5A00;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+button { cursor: pointer; }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+}
+
+.hidden { display: none !important; }
+
+/* ==================== כפתורים ופקדים משותפים ==================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  transition: transform 0.14s ease, background-color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--gold-500); outline-offset: 2px; }
+
+.btn-primary {
+  background: var(--navy-900);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-xs);
+}
+.btn-primary:hover { background: var(--navy-800); box-shadow: var(--shadow-sm); }
+
+.btn-gold {
+  background: var(--gold-500);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-xs);
+}
+.btn-gold:hover { background: var(--gold-600); }
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink-900);
+  border-color: var(--border-strong);
+}
+.btn-secondary:hover { background: var(--cream-100); border-color: var(--navy-700); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-700);
+  border-color: transparent;
+}
+.btn-ghost:hover { background: var(--cream-200); color: var(--ink-900); }
+
+.btn-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: #FECACA;
+}
+.btn-danger:hover { background: #FEE2E2; }
+
+.btn-whatsapp {
+  background: #16A34A;
+  color: #FFFFFF;
+}
+.btn-whatsapp:hover { background: #15803D; }
+
+.btn-sm { padding: 6px 11px; font-size: 0.82rem; border-radius: 7px; }
+.btn-lg { padding: 12px 22px; font-size: 1rem; border-radius: var(--radius-md); }
+.btn-icon { padding: 8px; width: 38px; height: 38px; border-radius: 10px; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+.badge-html { background: #E0F2FE; color: #0369A1; }
+.badge-pdf { background: #FEE2E2; color: #B91C1C; }
+.badge-word, .badge-gdoc { background: #DBEAFE; color: #1D4ED8; }
+.badge-slides, .badge-gslide { background: #FEF3C7; color: #B45309; }
+.badge-excel, .badge-gsheet { background: #DCFCE7; color: #15803D; }
+.badge-image { background: #F3E8FF; color: #7E22CE; }
+.badge-apk { background: #E0E7FF; color: #3730A3; }
+.badge-video { background: #FCE7F3; color: #BE185D; }
+.badge-other { background: #F1F5F9; color: #475569; }
+.badge-gold { background: var(--gold-100); color: var(--gold-600); border: 1px solid #EAD49A; }
+.badge-archive { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+.badge-shared { background: #ECFDF3; color: #15803D; border: 1px solid #A7F3D0; }
+.badge-sensitive { background: #FEF2F2; color: #991B1B; }
+
+.input, .select, .textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-900);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.input:focus, .select:focus, .textarea:focus {
+  outline: none;
+  border-color: var(--navy-700);
+  box-shadow: 0 0 0 3px rgba(27, 59, 111, 0.12);
+}
+.textarea { min-height: 84px; resize: vertical; }
+
+/* ==================== מסך התחברות מורה ==================== */
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 18% 15%, rgba(196, 146, 43, 0.14), transparent 42%),
+    radial-gradient(circle at 84% 82%, rgba(26, 58, 92, 0.12), transparent 46%),
+    linear-gradient(160deg, var(--cream-50) 0%, var(--cream-200) 100%);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.login-header {
+  background: linear-gradient(145deg, var(--navy-900) 0%, var(--navy-950) 100%);
+  color: #FFFFFF;
+  padding: 34px 30px 28px;
+  text-align: center;
+  position: relative;
+}
+.login-header::after {
+  content: '';
+  display: block;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--gold-400), transparent);
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+}
+
+.login-emblem {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 14px;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+  border: 2px solid rgba(217, 172, 74, 0.55);
+}
+.login-emblem img { width: 100%; height: 100%; display: block; }
+
+.login-header h1 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.login-header p {
+  margin: 0;
+  color: rgba(255,255,255,0.78);
+  font-size: 0.92rem;
+}
+
+.login-body {
+  padding: 28px 30px 30px;
+}
+
+.form-field { margin-bottom: 16px; }
+.form-field label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--ink-700);
+  margin-bottom: 6px;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 20px;
+  font-size: 0.88rem;
+  color: var(--ink-700);
+}
+.checkbox-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.checkbox-row input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--navy-900);
+}
+
+.login-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid #FECACA;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.login-mode-note {
+  margin-top: 18px;
+  padding: 12px 14px;
+  background: var(--gold-100);
+  border: 1px solid #EAD49A;
+  border-radius: var(--radius-md);
+  font-size: 0.82rem;
+  color: var(--ink-700);
+  line-height: 1.5;
+}
+.login-mode-note strong { color: var(--navy-900); }
+
+.login-footer-actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  color: var(--ink-500);
+}
+
+/* ==================== מעטפת עבודה — אזור המורה ==================== */
+.teacher-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  grid-template-rows: var(--topbar-h) 1fr;
+  grid-template-areas:
+    "sidebar topbar"
+    "sidebar main";
+  min-height: 100vh;
+}
+
+/* Topbar */
+.topbar {
+  grid-area: topbar;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 22px;
+}
+
+.mobile-menu-btn { display: none; }
+
+.search-wrap {
+  position: relative;
+  flex: 1;
+  max-width: 480px;
+}
+.search-wrap input {
+  width: 100%;
+  padding: 9px 40px 9px 36px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--cream-50);
+  font-size: 0.92rem;
+  color: var(--ink-900);
+  transition: all 0.18s ease;
+}
+.search-wrap input:focus {
+  outline: none;
+  background: #FFFFFF;
+  border-color: var(--navy-700);
+  box-shadow: 0 0 0 3px rgba(16, 42, 67, 0.1);
+}
+.search-icon {
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-400);
+  pointer-events: none;
+}
+.search-clear {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--ink-400);
+  padding: 2px 5px;
+  font-size: 0.9rem;
+}
+.search-clear:hover { color: var(--ink-900); }
+
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+}
+
+.year-select {
+  padding: 7px 14px 7px 26px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-400);
+  background: var(--gold-100);
+  color: var(--navy-900);
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.cart-btn { position: relative; }
+.cart-count {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--gold-500);
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Sidebar */
+.sidebar {
+  grid-area: sidebar;
+  background: linear-gradient(180deg, var(--navy-900) 0%, var(--navy-950) 100%);
+  color: rgba(255,255,255,0.92);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  border-left: 1px solid rgba(255,255,255,0.08);
+  z-index: 50;
+}
+
+.sidebar-brand {
+  padding: 18px 18px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.sidebar-brand img {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(217, 172, 74, 0.55);
+  flex-shrink: 0;
+}
+.sidebar-brand-text h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+.sidebar-brand-text span {
+  display: block;
+  font-size: 0.76rem;
+  color: rgba(255,255,255,0.66);
+  margin-top: 2px;
+}
+
+.sidebar-section-title {
+  padding: 16px 18px 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(217, 172, 74, 0.85);
+}
+
+.nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 10px;
+}
+
+.nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 3px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(255,255,255,0.82);
+  font-weight: 500;
+  font-size: 0.92rem;
+  text-align: right;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.nav-item:hover {
+  background: rgba(255,255,255,0.09);
+  color: #FFFFFF;
+}
+.nav-item.active {
+  background: rgba(217, 172, 74, 0.2);
+  color: #FFFFFF;
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--gold-400);
+}
+.nav-item .nav-count {
+  margin-right: auto;
+  font-size: 0.74rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.85);
+}
+.nav-item.active .nav-count {
+  background: var(--gold-500);
+  color: #FFFFFF;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 14px 12px 16px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sync-status-pill {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(255,255,255,0.07);
+  font-size: 0.76rem;
+  color: rgba(255,255,255,0.78);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.sync-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #22C55E;
+  flex-shrink: 0;
+}
+.sync-dot.demo { background: var(--gold-400); }
+
+/* ==================== אזור התוכן הראשי ==================== */
+.main-content {
+  grid-area: main;
+  padding: 24px 28px 60px;
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.demo-banner {
+  background: var(--gold-100);
+  border: 1px solid #E5CA83;
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  color: var(--ink-900);
+}
+
+.classroom-banner {
+  background: linear-gradient(135deg, #065F46 0%, #047857 100%);
+  color: #FFFFFF;
+  border-radius: var(--radius-md);
+  padding: 12px 18px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.archive-banner {
+  background: var(--warn-bg);
+  border: 1px solid #FCD34D;
+  color: #78350F;
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.88rem;
+}
+
+/* ==================== כרטיס פרשת השבוע (Hero) ==================== */
+.parasha-hero {
+  background: linear-gradient(135deg, var(--navy-900) 0%, #1D436D 68%, #244F7E 100%);
+  color: #FFFFFF;
+  border-radius: var(--radius-lg);
+  padding: 24px 26px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-md);
+  position: relative;
+  overflow: hidden;
+}
+.parasha-hero::before {
+  content: '';
+  position: absolute;
+  top: -40px; left: -40px;
+  width: 220px; height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(217, 172, 74, 0.24), transparent 70%);
+  pointer-events: none;
+}
+
+.parasha-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.parasha-title-group h1 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.parasha-meta {
+  font-size: 0.88rem;
+  color: rgba(255,255,255,0.78);
+}
+
+.parasha-selector-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.parasha-select {
+  padding: 7px 14px 7px 28px;
+  border-radius: 9px;
+  border: 1px solid rgba(255,255,255,0.28);
+  background: rgba(255,255,255,0.12);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+.parasha-select option { color: var(--ink-900); background: #FFFFFF; }
+
+.parasha-items-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.parasha-mini-card {
+  background: rgba(255,255,255,0.11);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: var(--radius-md);
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: background-color 0.16s ease, transform 0.14s ease;
+}
+.parasha-mini-card:hover {
+  background: rgba(255,255,255,0.18);
+  transform: translateY(-1px);
+}
+.parasha-mini-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: #FFFFFF;
+  line-height: 1.35;
+}
+.parasha-mini-sub {
+  font-size: 0.77rem;
+  color: rgba(255,255,255,0.74);
+}
+.parasha-mini-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+.parasha-mini-actions .btn-mini {
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  border-radius: 7px;
+  border: 1px solid rgba(255,255,255,0.28);
+  background: rgba(255,255,255,0.15);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+.parasha-mini-actions .btn-mini:hover { background: var(--gold-500); border-color: var(--gold-500); }
+
+/* ==================== סקשנים וכותרות ==================== */
+.section-block { margin-bottom: 30px; }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.section-header h2, .section-header h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--navy-900);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-subtitle {
+  font-size: 0.86rem;
+  color: var(--ink-500);
+  margin: 2px 0 0;
+}
+
+/* ==================== כרטיסי סטטיסטיקה / גישה מהירה ==================== */
+.quick-stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.stat-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 15px 16px;
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  text-align: right;
+}
+.stat-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+  border-color: var(--gold-400);
+}
+.stat-tile-num {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--navy-900);
+  line-height: 1.1;
+}
+.stat-tile-label {
+  font-size: 0.84rem;
+  color: var(--ink-500);
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+/* ==================== סרגלי סינון ותתי-קטגוריות ==================== */
+.chips-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.chip {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-700);
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: all 0.14s ease;
+}
+.chip:hover { border-color: var(--navy-700); color: var(--navy-900); }
+.chip.active {
+  background: var(--navy-900);
+  color: #FFFFFF;
+  border-color: var(--navy-900);
+}
+.chip .chip-cnt {
+  opacity: 0.72;
+  font-weight: 500;
+  margin-right: 4px;
+}
+
+/* ==================== רשת כרטיסיות הקבצים ==================== */
+.files-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 14px;
+}
+
+.file-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 15px 16px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.15s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  position: relative;
+}
+.file-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: #CFC4B0;
+}
+.file-card.is-pinned {
+  border-color: var(--gold-400);
+  background: linear-gradient(180deg, #FFFDF8 0%, #FFFFFF 36%);
+}
+.file-card.is-archived {
+  opacity: 0.84;
+  background: #FCFBF8;
+  border-style: dashed;
+}
+
+.file-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.file-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.card-util-btns {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.icon-toggle {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-400);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.14s ease;
+}
+.icon-toggle:hover { background: var(--cream-200); color: var(--navy-900); }
+.icon-toggle.active { color: var(--gold-500); background: var(--gold-100); border-color: #EAD49A; }
+.icon-toggle.in-cart { color: var(--navy-900); background: var(--navy-100); border-color: #B6CFE8; }
+
+.file-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink-900);
+  line-height: 1.38;
+  word-break: break-word;
+}
+
+.file-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--ink-500);
+}
+
+.file-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  margin-top: auto;
+  border-top: 1px solid var(--cream-200);
+}
+.file-actions .btn { font-size: 0.8rem; padding: 6px 11px; }
+
+/* ==================== מצב הקרנה לכיתה ("מצב כיתה") ==================== */
+body.classroom-mode .sidebar { display: none; }
+body.classroom-mode .teacher-shell {
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "topbar"
+    "main";
+}
+body.classroom-mode .main-content {
+  max-width: 1520px;
+  padding-top: 18px;
+}
+body.classroom-mode .files-grid {
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 18px;
+}
+body.classroom-mode .file-title { font-size: 1.12rem; }
+
+/* ==================== מודלים וחלונות צפייה ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 29, 48, 0.62);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  animation: fadeIn 0.16s ease;
+}
+
+.modal-box {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 640px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.modal-box.modal-wide { max-width: 960px; }
+.modal-box.modal-fullscreen {
+  max-width: 98vw;
+  width: 98vw;
+  height: 94vh;
+  max-height: 94vh;
+}
+
+.modal-header {
+  padding: 16px 20px;
+  background: var(--navy-900);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.modal-header h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.modal-body {
+  padding: 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+.modal-body.no-pad {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  background: #0F172A;
+}
+
+.modal-footer {
+  padding: 14px 20px;
+  background: var(--cream-50);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.viewer-frame {
+  width: 100%;
+  flex: 1;
+  border: none;
+  background: #FFFFFF;
+  min-height: 70vh;
+}
+
+.docx-viewer {
+  background: #FFFFFF;
+  color: #111827;
+  padding: 32px 38px;
+  max-width: 860px;
+  margin: 20px auto;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  line-height: 1.75;
+  direction: rtl;
+}
+.docx-viewer table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+.docx-viewer td, .docx-viewer th { border: 1px solid #CBD5E1; padding: 8px 10px; }
+
+.sheet-viewer-wrap {
+  background: #FFFFFF;
+  padding: 16px;
+  height: 100%;
+  overflow: auto;
+}
+.sheet-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.sheet-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.sheet-table th, .sheet-table td {
+  border: 1px solid #E2E8F0;
+  padding: 7px 10px;
+  text-align: right;
+}
+.sheet-table tr:first-child td {
+  background: var(--navy-50);
+  font-weight: 700;
+  color: var(--navy-900);
+}
+.sheet-table tr:nth-child(even) td { background: #FAFBFD; }
+
+/* QR Smartboard Modal */
+.qr-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 16px 10px;
+  gap: 14px;
+}
+.qr-box {
+  padding: 18px;
+  background: #FFFFFF;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+.qr-url-box {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--cream-100);
+  border: 1px solid var(--border);
+  font-family: monospace;
+  font-size: 0.82rem;
+  direction: ltr;
+  word-break: break-all;
+  color: var(--navy-900);
+}
+
+/* Portal Grid inside Teacher Share Manager */
+.portal-links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.portal-link-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.audience-check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+}
+.audience-pill-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--cream-50);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: all 0.14s ease;
+}
+.audience-pill-check:has(input:checked) {
+  border-color: var(--navy-900);
+  background: var(--navy-50);
+  color: var(--navy-900);
+}
+
+/* ==================== מגירת סל הדפסה ==================== */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 29, 48, 0.45);
+  z-index: 180;
+  display: flex;
+  justify-content: flex-end;
+}
+.drawer-panel {
+  width: 100%;
+  max-width: 420px;
+  height: 100%;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+}
+.cart-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  background: var(--cream-50);
+}
+
+/* ==================== תפריט נגישות צף ==================== */
+.a11y-popover {
+  position: fixed;
+  top: 74px;
+  left: 20px;
+  width: 280px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 16px;
+  z-index: 250;
+}
+.a11y-popover h4 {
+  margin: 0 0 12px;
+  font-size: 0.96rem;
+  color: var(--navy-900);
+}
+.a11y-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--cream-50);
+  color: var(--ink-900);
+  font-weight: 600;
+  font-size: 0.86rem;
+}
+.a11y-option.active {
+  background: var(--navy-900);
+  color: #FFFFFF;
+  border-color: var(--navy-900);
+}
+
+/* ==================== אזור התלמידים וההורים (מבודד וללא סיסמה!) ==================== */
+.portal-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.portal-page.theme-student {
+  background: linear-gradient(180deg, #EEF8FF 0%, #F8FCFF 55%, #FFFDF7 100%);
+}
+.portal-page.theme-student-young {
+  background: linear-gradient(180deg, #FFFBEB 0%, #FFFDF5 55%, #F0FDF4 100%);
+}
+.portal-page.theme-parent {
+  background: linear-gradient(180deg, #F3F8F7 0%, #FAF8F4 100%);
+}
+.portal-page.theme-school {
+  background: linear-gradient(180deg, #EFF5FC 0%, #FAF7F0 100%);
+}
+
+.portal-header {
+  padding: 28px 22px 32px;
+  color: #FFFFFF;
+  position: relative;
+  overflow: hidden;
+}
+.theme-student .portal-header {
+  background: linear-gradient(135deg, #0369A1 0%, #0EA5E9 65%, #38BDF8 100%);
+}
+.theme-student-young .portal-header {
+  background: linear-gradient(135deg, #D97706 0%, #F59E0B 65%, #FBBF24 100%);
+}
+.theme-parent .portal-header {
+  background: linear-gradient(135deg, #115E59 0%, #0F766E 65%, #14B8A6 100%);
+}
+.theme-school .portal-header {
+  background: linear-gradient(135deg, #102A43 0%, #1D4ED8 70%, #2563EB 100%);
+}
+
+.portal-header-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.portal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.portal-emoji-badge {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.22);
+  border: 2px solid rgba(255,255,255,0.36);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.85rem;
+  flex-shrink: 0;
+}
+.portal-header h1 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.portal-header p {
+  margin: 0;
+  font-size: 0.96rem;
+  opacity: 0.92;
+}
+
+.portal-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.portal-tool-btn {
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.38);
+  background: rgba(255,255,255,0.18);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.84rem;
+}
+.portal-tool-btn:hover { background: rgba(255,255,255,0.3); }
+
+.portal-main {
+  max-width: 1040px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 26px 20px 60px;
+  flex: 1;
+}
+
+.student-stars-bar {
+  background: #FFFFFF;
+  border: 2px solid #FDE68A;
+  border-radius: var(--radius-lg);
+  padding: 14px 18px;
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+  gap: 18px;
+}
+
+.portal-card {
+  background: #FFFFFF;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid #E2E8F0;
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.portal-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+.portal-card.is-pinned {
+  border-color: #F59E0B;
+  box-shadow: 0 6px 22px rgba(245, 158, 11, 0.14);
+}
+.portal-card.is-done {
+  border-color: #22C55E;
+  background: linear-gradient(180deg, #F0FDF4 0%, #FFFFFF 40%);
+}
+
+.portal-card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink-900);
+  line-height: 1.35;
+}
+.portal-card-note {
+  margin: 0;
+  font-size: 0.93rem;
+  color: var(--ink-700);
+  background: #F8FAFC;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  line-height: 1.55;
+}
+
+.portal-card-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.btn-play-fun {
+  background: linear-gradient(135deg, #0284C7 0%, #0EA5E9 100%);
+  color: #FFFFFF;
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.3);
+}
+.btn-play-fun:hover { filter: brightness(1.06); }
+.theme-student-young .btn-play-fun {
+  background: linear-gradient(135deg, #EA580C 0%, #F59E0B 100%);
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.32);
+}
+
+.portal-footer {
+  text-align: center;
+  padding: 18px;
+  font-size: 0.82rem;
+  color: var(--ink-500);
+  border-top: 1px solid rgba(0,0,0,0.06);
+}
+
+.single-item-shell {
+  max-width: 760px;
+  margin: 28px auto;
+  padding: 0 18px;
+}
+
+/* ==================== מצבים ריקים וטוסט ==================== */
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  background: var(--surface);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--ink-500);
+}
+.empty-state h3 { margin: 8px 0 6px; color: var(--navy-900); }
+
+.toast-container {
+  position: fixed;
+  bottom: 22px;
+  left: 22px;
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.toast {
+  background: var(--navy-900);
+  color: #FFFFFF;
+  padding: 11px 16px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  font-size: 0.88rem;
+  font-weight: 600;
+  max-width: 360px;
+  animation: slideUp 0.2s ease;
+}
+.toast.success { background: #15803D; }
+.toast.error { background: #B91C1C; }
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--cream-300);
+  border-top-color: var(--navy-900);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ==================== רספונסיביות (טאבלט ומובייל) ==================== */
+.sidebar-overlay { display: none; }
+
+@media (max-width: 960px) {
+  .teacher-shell {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "topbar"
+      "main";
+  }
+  .mobile-menu-btn { display: inline-flex; }
+  .sidebar {
+    position: fixed;
+    top: 0;
+    right: -300px;
+    width: 280px;
+    transition: right 0.22s ease;
+    box-shadow: var(--shadow-lg);
+  }
+  .sidebar.open { right: 0; }
+  .sidebar-overlay.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 29, 48, 0.5);
+    z-index: 45;
+  }
+  .topbar { padding: 0 12px; gap: 8px; }
+  .main-content { padding: 16px 14px 50px; }
+  .files-grid, .portal-grid { grid-template-columns: 1fr; }
+  .hide-mobile { display: none !important; }
+}
+
+@media print {
+  .topbar, .sidebar, .demo-banner, .classroom-banner, .modal-header, .modal-footer, .portal-header-tools, .portal-footer {
+    display: none !important;
+  }
+  body { background: #FFFFFF; }
+  .docx-viewer { box-shadow: none; padding: 0; margin: 0; }
+}
