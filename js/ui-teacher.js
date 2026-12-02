@@ -291,6 +291,9 @@ window.TeacherUI = (function () {
             <button class="nav-item" id="btn-open-settings" style="padding:8px 10px;">
               <span>⚙</span><span>הגדרות, דרייב וארכיון</span>
             </button>
+            <button class="nav-item" id="btn-sidebar-classroom" style="padding:8px 10px;">
+              <span>📺</span><span>${state.classroomMode ? 'צא ממצב כיתה' : 'מצב הקרנה לכיתה'}</span>
+            </button>
             <button class="nav-item hidden" id="btn-pwa-install" style="padding:8px 10px;">
               <span>📲</span><span>התקן כאפליקציה</span>
             </button>
@@ -380,6 +383,24 @@ window.TeacherUI = (function () {
             </div>
           ` : mainHtml}
         </main>
+
+        <nav class="mobile-bottom-nav" aria-label="ניווט מהיר בנייד">
+          <button class="mob-nav-btn ${state.activeNav === 'dashboard' && !state.searchQuery ? 'active' : ''}" data-nav="dashboard">
+            <span class="mob-nav-ico">🏠</span><span>ראשי</span>
+          </button>
+          <button class="mob-nav-btn ${state.activeNav === 'grade-d' && !state.searchQuery ? 'active' : ''}" data-nav="grade-d">
+            <span class="mob-nav-ico">📘</span><span>כיתה ד׳</span>
+          </button>
+          <button class="mob-nav-btn ${state.activeNav === 'grade-b' && !state.searchQuery ? 'active' : ''}" data-nav="grade-b">
+            <span class="mob-nav-ico">📗</span><span>כיתה ב׳</span>
+          </button>
+          <button class="mob-nav-btn ${state.activeNav === 'school-projects' && !state.searchQuery ? 'active' : ''}" data-nav="school-projects">
+            <span class="mob-nav-ico">✨</span><span>ביה"ס</span>
+          </button>
+          <button class="mob-nav-btn ${state.activeNav === 'shares' && !state.searchQuery ? 'active' : ''}" data-nav="shares">
+            <span class="mob-nav-ico">📢</span><span>שיתופים</span>
+          </button>
+        </nav>
       </div>
     `;
 
@@ -901,6 +922,8 @@ window.TeacherUI = (function () {
     };
     const clsBtn = document.getElementById('btn-classroom-mode');
     if (clsBtn) clsBtn.onclick = toggleClassroom;
+    const sbClsBtn = document.getElementById('btn-sidebar-classroom');
+    if (sbClsBtn) sbClsBtn.onclick = () => { state.sidebarOpen = false; toggleClassroom(); };
     const exitCls = document.getElementById('btn-exit-classroom');
     if (exitCls) exitCls.onclick = toggleClassroom;
 

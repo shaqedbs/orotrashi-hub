@@ -1467,41 +1467,317 @@ body.classroom-mode .file-title { font-size: 1.12rem; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-/* ==================== רספונסיביות (טאבלט ומובייל) ==================== */
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* ==================== סרגל ניווט תחתון למובייל (כמו אפליקציה) ==================== */
+.mobile-bottom-nav {
+  display: none;
+}
+
+/* ==================== רספונסיביות (טאבלט, מובייל ו-PWA) ==================== */
 .sidebar-overlay { display: none; }
 
 @media (max-width: 960px) {
+  html, body {
+    overflow-x: clip;
+    max-width: 100vw;
+  }
+
   .teacher-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
     grid-template-areas:
       "topbar"
       "main";
+    width: 100%;
+    max-width: 100vw;
   }
-  .mobile-menu-btn { display: inline-flex; }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
   .sidebar {
     position: fixed;
     top: 0;
     right: -300px;
     width: 280px;
+    max-width: 84vw;
+    height: 100dvh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
     transition: right 0.22s ease;
     box-shadow: var(--shadow-lg);
+    z-index: 120;
   }
   .sidebar.open { right: 0; }
   .sidebar-overlay.open {
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(11, 29, 48, 0.5);
-    z-index: 45;
+    background: rgba(11, 29, 48, 0.55);
+    z-index: 110;
   }
-  .topbar { padding: 0 12px; gap: 8px; }
-  .main-content { padding: 16px 14px 50px; }
-  .files-grid, .portal-grid { grid-template-columns: 1fr; }
+
+  /* סרגל עליון דו-שורתי מסודר ונקי למובייל — אפס גלישה לצדדים! */
+  .topbar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+    gap: 8px;
+    width: 100%;
+    max-width: 100vw;
+  }
+
+  .topbar-controls {
+    order: 2;
+    flex: 1;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-right: 0;
+    min-width: 0;
+  }
+
+  .search-wrap {
+    order: 3;
+    flex: 1 0 100%;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .search-wrap input {
+    padding: 9px 38px 9px 34px;
+    font-size: 0.92rem;
+  }
+
+  .year-select {
+    padding: 6px 10px 6px 22px;
+    font-size: 0.82rem;
+    max-width: 116px;
+  }
+
+  .topbar .btn-sm {
+    padding: 6px 9px;
+    min-width: 36px;
+    height: 36px;
+  }
+  .topbar .btn-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .main-content {
+    min-width: 0;
+    max-width: 100vw;
+    padding: 14px 12px calc(86px + env(safe-area-inset-bottom));
+  }
+
   .hide-mobile { display: none !important; }
+
+  /* סרגל ניווט תחתון קבוע למובייל */
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 90;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 18px rgba(16, 42, 67, 0.08);
+  }
+  .mob-nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border: none;
+    background: transparent;
+    color: var(--ink-500);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 4px 2px;
+    border-radius: 10px;
+    line-height: 1.2;
+  }
+  .mob-nav-btn .mob-nav-ico { font-size: 1.18rem; line-height: 1; }
+  .mob-nav-btn.active {
+    color: var(--navy-900);
+    background: var(--gold-100);
+    font-weight: 800;
+  }
+
+  body.classroom-mode .mobile-bottom-nav { display: none; }
+
+  /* פרשת השבוע */
+  .parasha-hero {
+    padding: 18px 14px;
+    border-radius: var(--radius-md);
+    margin-bottom: 16px;
+  }
+  .parasha-hero-top {
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .parasha-title-group h1 { font-size: 1.25rem; }
+  .parasha-meta { font-size: 0.82rem; }
+  .parasha-selector-wrap { width: 100%; }
+  .parasha-select { width: 100%; max-width: 100%; font-size: 0.86rem; }
+  .parasha-items-strip { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+
+  /* אריחי סטטיסטיקה: 2 עמודות מסודרות */
+  .quick-stats-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .stat-tile { padding: 12px; }
+  .stat-tile-num { font-size: 1.32rem; }
+  .stat-tile-label { font-size: 0.78rem; }
+
+  /* תתי-קטגוריות וסינון: גלילה אופקית חלקה בשורה אחת (כמו אפליקציה) */
+  .chips-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+    gap: 6px;
+  }
+  .chips-bar::-webkit-scrollbar { display: none; }
+  .chips-bar .chip {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    padding: 6px 11px;
+  }
+
+  /* רשתות כרטיסים בעמודה אחת נקייה ללא חריגה */
+  .files-grid,
+  .portal-grid,
+  .portal-links-grid,
+  body.classroom-mode .files-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .file-card { padding: 13px 14px; }
+  .file-title { font-size: 0.95rem; }
+  .file-actions { gap: 6px; }
+  .file-actions .btn {
+    flex: 1 1 auto;
+    font-size: 0.8rem;
+    padding: 8px 10px;
+  }
+
+  .section-header {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .section-header h1, .section-header h2 { font-size: 1.12rem; }
+
+  .demo-banner, .classroom-banner, .archive-banner {
+    padding: 11px 12px;
+    font-size: 0.82rem;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* מודלים וטפסים בנייד */
+  .form-grid-2 { grid-template-columns: 1fr; }
+  .audience-check-grid { grid-template-columns: 1fr; }
+
+  .modal-backdrop { padding: 8px; }
+  .modal-box {
+    max-width: 100%;
+    max-height: 94dvh;
+    border-radius: var(--radius-md);
+  }
+  .modal-box.modal-fullscreen {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  .modal-header {
+    padding: 12px 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .modal-header h3 {
+    font-size: 0.96rem;
+    flex: 1 1 180px;
+  }
+  .modal-body { padding: 14px; }
+  .modal-footer { padding: 12px 14px; }
+  .docx-viewer { padding: 18px 16px; margin: 10px; }
+
+  .a11y-popover {
+    top: auto;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: 360px;
+    margin: 0 auto;
+  }
+
+  .toast-container {
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    left: 12px;
+    right: 12px;
+  }
+  .toast { max-width: 100%; }
+
+  /* אזורי תלמידים והורים בנייד */
+  .portal-header {
+    padding: calc(18px + env(safe-area-inset-top)) 14px 20px;
+  }
+  .portal-header h1 { font-size: 1.28rem; }
+  .portal-header p { font-size: 0.86rem; }
+  .portal-emoji-badge { width: 46px; height: 46px; font-size: 1.45rem; border-radius: 13px; }
+  .portal-main { padding: 16px 12px calc(36px + env(safe-area-inset-bottom)); }
+  .portal-card { padding: 16px; }
+  .portal-card-actions .btn { flex: 1 1 auto; }
+  .student-stars-bar { padding: 12px 14px; font-size: 0.9rem; }
+
+  /* מסך התחברות בנייד */
+  .login-screen { padding: 14px; }
+  .login-header { padding: 24px 18px 20px; }
+  .login-body { padding: 20px 18px 22px; }
+  .checkbox-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+}
+
+@media (max-width: 420px) {
+  #btn-classroom-mode { display: none; }
+  .topbar { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  .topbar-controls { gap: 5px; }
+  .topbar .btn-sm, .topbar .btn-icon {
+    min-width: 33px;
+    width: 33px;
+    height: 34px;
+    padding: 5px;
+  }
+  .year-select {
+    max-width: 132px;
+    padding: 6px 10px 6px 20px;
+    font-size: 0.8rem;
+  }
 }
 
 @media print {
-  .topbar, .sidebar, .demo-banner, .classroom-banner, .modal-header, .modal-footer, .portal-header-tools, .portal-footer {
+  .topbar, .sidebar, .mobile-bottom-nav, .demo-banner, .classroom-banner, .modal-header, .modal-footer, .portal-header-tools, .portal-footer {
     display: none !important;
   }
   body { background: #FFFFFF; }

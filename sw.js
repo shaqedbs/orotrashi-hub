@@ -1,17 +1,17 @@
-const CACHE_NAME = 'orotrashi-hub-v1';
+const CACHE_NAME = 'orotrashi-hub-v2';
 const SHELL_ASSETS = [
   './',
   './index.html',
-  './css/styles.css',
-  './js/config.js',
-  './js/parasha.js',
-  './js/categorize.js',
-  './js/qr.js',
-  './js/api.js',
-  './js/ui-modals.js',
-  './js/ui-teacher.js',
-  './js/ui-portal.js',
-  './js/app.js',
+  './css/styles.css?v=2',
+  './js/config.js?v=2',
+  './js/parasha.js?v=2',
+  './js/categorize.js?v=2',
+  './js/qr.js?v=2',
+  './js/api.js?v=2',
+  './js/ui-modals.js?v=2',
+  './js/ui-teacher.js?v=2',
+  './js/ui-portal.js?v=2',
+  './js/app.js?v=2',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.svg'
@@ -41,8 +41,9 @@ self.addEventListener('fetch', (event) => {
   if (url.hostname.includes('script.google.com') || url.hostname.includes('googleusercontent.com')) {
     return;
   }
+  // Network-First: תמיד בודק גרסה חדשה ברשת כדי שהאפליקציה בטלפון תתעדכן אוטומטית!
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-cache' })
       .then((res) => {
         if (res && res.status === 200 && url.origin === self.location.origin) {
           const clone = res.clone();

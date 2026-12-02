@@ -428,7 +428,7 @@ window.HubModals = (function () {
             </div>
           ` : ''}
 
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-grid-2">
             <div class="form-field">
               <label>תגית / סוג הפריט</label>
               <select class="select" id="sh-badge">
@@ -644,7 +644,7 @@ window.HubModals = (function () {
 
         <div class="section-block" style="margin-bottom:6px;">
           <h4 style="margin:0 0 8px;color:var(--navy-900);">🔐 החלפת סיסמת כניסה למורה</h4>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-grid-2">
             <div class="form-field">
               <label>סיסמה נוכחית</label>
               <input class="input" id="set-cur-pass" type="password" autocomplete="current-password"/>
