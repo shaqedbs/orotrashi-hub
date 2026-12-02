@@ -5,8 +5,8 @@
  * (מתחילה ב-https://script.google.com/macros/s/ ומסתיימת ב-/exec)
  */
 window.HUB_CONFIG = {
-  // הדבק כאן את כתובת ה-Apps Script Web App שלך:
-  APPS_SCRIPT_URL: '',
+  // כתובת ה-Apps Script Web App המחוברת לסנכרון החי מהדרייב:
+  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbziw_2pCsj-L3aIpKxjN7gAR7YRF9P6FsugvSpLceuBsf10Qiw1SeknR2gt1x7tm9V0/exec',
 
   // פרטי מיתוג
   SITE_TITLE: 'מרכז ההוראה והניהול',
