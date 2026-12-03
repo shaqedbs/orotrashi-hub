@@ -1,11 +1,20 @@
 /**
- * בקר ראשי: ניתוב בין אזור המורה המוגן לבין 5 הקישורים המבודדים לקהלים / קישור ישיר לפריט,
- * ניהול סרגל הנגישות וניהול התקנת PWA לטלפון.
+ * בקר ראשי:
+ * - ניתוב בין אזור המורה המוגן לבין 5 הקישורים המבודדים לקהלים / קישור ישיר לפריט
+ * - ניהול מלא של כפתור "אחורה" בנייד (History Stack) + שאלת אישור יציאה מהמסך הראשי
+ * - ניהול סרגל הנגישות ועדכון אוטומטי של אפליקציית ה-PWA
  */
 window.AppController = (function () {
   const LS_A11Y = 'orotrashi_a11y_v1';
   let deferredInstallPrompt = null;
   let a11yOpen = false;
+
+  // ניהול היסטוריה וכפתור אחורה בנייד
+  let historyInitialized = false;
+  let ignoreNextPop = false;
+  let ignoreTimer = null;
+  let isExiting = false;
+  let rootViewSnapshot = null;
 
   const a11yState = loadA11yState();
 
@@ -29,15 +38,144 @@ window.AppController = (function () {
     try { localStorage.setItem(LS_A11Y, JSON.stringify(a11yState)); } catch (e) {}
   }
 
-  function toggleA11yPopover(forceClose = false) {
+  // ==================== ניהול היסטוריית ניווט וכפתור "אחורה" בנייד ====================
+  function initHistoryGuard(initialView) {
+    if (historyInitialized) return;
+    historyInitialized = true;
+    rootViewSnapshot = Object.assign({ hub: true, isRootView: true }, initialView || { nav: 'dashboard', subcat: 'all', typeFilter: 'all', search: '' });
+    try {
+      history.replaceState({ hub: true, isExitGuard: true }, '');
+      history.pushState(rootViewSnapshot, '');
+    } catch (e) {}
+  }
+
+  function pushView(viewState) {
+    if (!historyInitialized) {
+      initHistoryGuard(viewState);
+      return;
+    }
+    const next = Object.assign({ hub: true }, viewState);
+    const cur = history.state;
+    if (
+      cur && cur.hub && !cur.overlay && !cur.isExitGuard &&
+      cur.nav === next.nav &&
+      cur.subcat === next.subcat &&
+      cur.typeFilter === next.typeFilter &&
+      cur.search === next.search
+    ) {
+      return;
+    }
+    try { history.pushState(next, ''); } catch (e) {}
+  }
+
+  function pushOverlay(name) {
+    if (!historyInitialized) {
+      initHistoryGuard({ portalMode: true });
+    }
+    try {
+      if (history.state && history.state.overlay === 'drawer' && name === 'modal') {
+        history.replaceState({ hub: true, overlay: name }, '');
+      } else {
+        history.pushState({ hub: true, overlay: name }, '');
+      }
+    } catch (e) {}
+  }
+
+  function popOverlaySilently(name) {
+    try {
+      if (history.state && history.state.overlay === name) {
+        ignoreNextPop = true;
+        clearTimeout(ignoreTimer);
+        ignoreTimer = setTimeout(() => { ignoreNextPop = false; }, 400);
+        history.back();
+      }
+    } catch (e) {}
+  }
+
+  function promptExitFromRoot() {
+    // שומרים את המסך הראשי במחסנית בזמן שהשאלה פתוחה
+    try {
+      history.pushState(rootViewSnapshot || { hub: true, isRootView: true, nav: 'dashboard', subcat: 'all', typeFilter: 'all', search: '' }, '');
+    } catch (e) {}
+    window.HubModals.openExitConfirmModal({
+      onStay: () => {},
+      onExit: () => {
+        isExiting = true;
+        try {
+          history.go(-2);
+        } catch (e) {
+          window.close();
+        }
+      }
+    });
+  }
+
+  window.addEventListener('popstate', (e) => {
+    if (isExiting) return;
+    if (ignoreNextPop) {
+      ignoreNextPop = false;
+      clearTimeout(ignoreTimer);
+      return;
+    }
+
+    // 1. אם חלונית הנגישות פתוחה — סוגרים אותה בלבד
+    if (a11yOpen) {
+      toggleA11yPopover(true, true);
+      return;
+    }
+
+    // 2. אם חלון אישור היציאה כבר פתוח והמשתמש לחץ שוב אחורה — יוצאים מהאפליקציה
+    if (window.HubModals && window.HubModals.isExitModalOpen()) {
+      isExiting = true;
+      window.HubModals.closeModal(true);
+      try { history.back(); } catch (err) { window.close(); }
+      return;
+    }
+
+    // 3. אם פתוח מודל / צפייה בקובץ / משחק HTML / סל הדפסה / QR — סוגרים אותו וחוזרים למסך
+    if (window.HubModals && window.HubModals.isModalOpen()) {
+      window.HubModals.closeModal(true);
+      return;
+    }
+
+    // 4. אם תפריט הצד במובייל פתוח — סוגרים אותו
+    if (window.TeacherUI && window.TeacherUI.isSidebarOpen && window.TeacherUI.isSidebarOpen()) {
+      window.TeacherUI.closeSidebarFromPop();
+      return;
+    }
+
+    // 5. אם המשתמש כבר נמצא במסך הראשי (דשבורד נקי) או הגיע לשומר היציאה — שואלים אם לצאת!
+    const onCleanMain = window.TeacherUI && window.TeacherUI.isOnCleanDashboard && window.TeacherUI.isOnCleanDashboard();
+    if ((e.state && e.state.isExitGuard) || onCleanMain) {
+      promptExitFromRoot();
+      return;
+    }
+
+    // 6. אחרת — משחזרים את הדף/קטגוריה הקודמים מתוך ההיסטוריה
+    if (e.state && e.state.hub && e.state.nav && window.TeacherUI && window.TeacherUI.restoreHistoryState) {
+      window.TeacherUI.restoreHistoryState(e.state);
+      return;
+    }
+
+    // גיבוי בטוח: אם חזרנו למצב ללא state בזמן שאנחנו בתוך אזור המורה — חוזרים לדשבורד
+    if (window.TeacherUI && window.TeacherUI.restoreHistoryState) {
+      window.TeacherUI.restoreHistoryState({ nav: 'dashboard', subcat: 'all', typeFilter: 'all', search: '' });
+    }
+  });
+
+  // ==================== חלונית נגישות ====================
+  function toggleA11yPopover(forceClose = false, fromPopState = false) {
     const existing = document.getElementById('a11y-popover');
     if (forceClose || a11yOpen) {
       if (existing) existing.remove();
+      const wasOpen = a11yOpen;
       a11yOpen = false;
+      if (wasOpen && !fromPopState) popOverlaySilently('a11y');
       return;
     }
 
     a11yOpen = true;
+    pushOverlay('a11y');
     const pop = document.createElement('div');
     pop.id = 'a11y-popover';
     pop.className = 'a11y-popover';
@@ -68,7 +206,7 @@ window.AppController = (function () {
         <button class="btn btn-secondary btn-sm" id="a11y-reset" style="width:100%;margin-top:6px;">איפוס הגדרות נגישות</button>
       `;
 
-      pop.querySelector('#a11y-close').onclick = () => toggleA11yPopover(true);
+      pop.querySelector('#a11y-close').onclick = () => toggleA11yPopover(true, false);
       pop.querySelector('#a11y-reset').onclick = () => {
         a11yState.size = 'normal';
         a11yState.contrast = false;
@@ -95,7 +233,7 @@ window.AppController = (function () {
     document.body.appendChild(pop);
   }
 
-  // תמיכה ב-PWA (התקנה כאפליקציה בטלפון)
+  // תמיכה ב-PWA (התקנה כאפליקציה בטלפון + עדכון אוטומטי)
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
@@ -139,8 +277,10 @@ window.AppController = (function () {
     const itemId = params.get('item') || hashParams.get('item');
 
     if (portalId) {
+      initHistoryGuard({ portalMode: true, portalId });
       window.PortalUI.renderPortal(portalId);
     } else if (itemId) {
+      initHistoryGuard({ portalMode: true, itemId });
       window.PortalUI.renderSingleItem(itemId);
     } else {
       window.TeacherUI.init();
@@ -159,6 +299,10 @@ window.AppController = (function () {
   return {
     toggleA11yPopover,
     syncInstallButton,
-    routeCurrentView
+    routeCurrentView,
+    initHistoryGuard,
+    pushView,
+    pushOverlay,
+    popOverlaySilently
   };
 })();

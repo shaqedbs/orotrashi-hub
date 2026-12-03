@@ -1,17 +1,17 @@
-const CACHE_NAME = 'orotrashi-hub-v2';
+const CACHE_NAME = 'orotrashi-hub-v3';
 const SHELL_ASSETS = [
   './',
   './index.html',
-  './css/styles.css?v=2',
-  './js/config.js?v=2',
-  './js/parasha.js?v=2',
-  './js/categorize.js?v=2',
-  './js/qr.js?v=2',
-  './js/api.js?v=2',
-  './js/ui-modals.js?v=2',
-  './js/ui-teacher.js?v=2',
-  './js/ui-portal.js?v=2',
-  './js/app.js?v=2',
+  './css/styles.css?v=3',
+  './js/config.js?v=3',
+  './js/parasha.js?v=3',
+  './js/categorize.js?v=3',
+  './js/qr.js?v=3',
+  './js/api.js?v=3',
+  './js/ui-modals.js?v=3',
+  './js/ui-teacher.js?v=3',
+  './js/ui-portal.js?v=3',
+  './js/app.js?v=3',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.svg'

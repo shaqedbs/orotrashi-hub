@@ -150,6 +150,9 @@ window.TeacherUI = (function () {
   }
 
   async function loadYearCatalog(yearId, forceRefresh = false) {
+    if (window.AppController && window.AppController.initHistoryGuard) {
+      window.AppController.initHistoryGuard({ nav: state.activeNav, subcat: state.activeSubcat, typeFilter: state.activeTypeFilter, search: state.searchQuery });
+    }
     state.loading = true;
     renderWorkspace();
     try {
@@ -244,7 +247,9 @@ window.TeacherUI = (function () {
               ? renderSearchView(visibleCards)
               : (state.activeNav === 'dashboard'
                   ? renderDashboardView(visibleCards)
-                  : renderCategoryView(visibleCards))));
+                  : (state.activeNav === 'recent'
+                      ? renderRecentAllView(visibleCards)
+                      : renderCategoryView(visibleCards)))));
 
     root.innerHTML = `
       <div class="teacher-shell">
@@ -420,7 +425,7 @@ window.TeacherUI = (function () {
     const recentCards = [...visibleCards]
       .filter((c) => c.status === 'active')
       .sort((a, b) => String(b.modifiedTime).localeCompare(String(a.modifiedTime)))
-      .slice(0, 8);
+      .slice(0, 10);
 
     const hebrewToday = window.ParashaEngine.formatHebrewDate();
 
@@ -515,12 +520,48 @@ window.TeacherUI = (function () {
       <!-- עודכנו ונוספו לאחרונה -->
       <section class="section-block">
         <div class="section-header">
-          <h2>🕒 נוספו ועדכנו לאחרונה בתיקיית ${esc(state.yearLabel)}</h2>
+          <h2>🕒 נוספו ועודכנו לאחרונה (כלל הקטגוריות)</h2>
+          <button class="btn btn-secondary btn-sm" id="btn-see-all-recent">הצג הכל לפי תאריך (${visibleCards.length})</button>
         </div>
         <div class="files-grid">
           ${recentCards.map(renderFileCard).join('')}
         </div>
       </section>
+    `;
+  }
+
+  // ==================== תצוגת כל הקבצים האחרונים (כללי, לפי תאריך) ====================
+  function renderRecentAllView(visibleCards) {
+    let list = [...visibleCards]
+      .filter((c) => c.status === 'active')
+      .sort((a, b) => String(b.modifiedTime).localeCompare(String(a.modifiedTime)));
+
+    const tf = state.activeTypeFilter;
+    if (tf !== 'all') {
+      list = applyTypeFilterOnly(list, tf);
+    }
+    const shown = list.slice(0, state.visibleLimit);
+
+    return `
+      <div class="section-header" style="margin-bottom:14px;">
+        <div>
+          <h1>🕒 כל הקבצים האחרונים שנוספו ועודכנו</h1>
+          <div class="section-subtitle">${list.length} פריטים בשנת ${esc(state.yearLabel)} — מהחדש ביותר לישן</div>
+        </div>
+      </div>
+      ${renderTypeFilterBar(list)}
+      ${shown.length === 0 ? `
+        <div class="empty-state">
+          <h3>לא נמצאו פריטים בסינון הנוכחי</h3>
+        </div>
+      ` : `
+        <div class="files-grid">${shown.map(renderFileCard).join('')}</div>
+        ${list.length > state.visibleLimit ? `
+          <div style="text-align:center;margin-top:22px;">
+            <button class="btn btn-secondary" id="btn-load-more">הצג עוד (${list.length - state.visibleLimit} נוספים)</button>
+          </div>
+        ` : ''}
+      `}
     `;
   }
 
@@ -548,11 +589,11 @@ window.TeacherUI = (function () {
       <div class="section-header" style="margin-bottom:14px;">
         <div>
           <h1>${getNavIcon(cat.id)} ${esc(cat.label)}</h1>
-          <div class="section-subtitle">${filtered.length} פריטים ${state.activeSubcat !== 'all' ? 'בתת-קטגוריה: ' + esc(state.activeSubcat) : `בשנת ${esc(state.yearLabel)}`}</div>
+          <div class="section-subtitle">${filtered.length} פריטים ${state.activeSubcat !== 'all' ? 'בתת-קטגוריה: ' + esc(state.activeSubcat) : `בשנת ${esc(state.yearLabel)}`} • מוצגים מהחדש ביותר לישן</div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
-          <select class="select" id="sort-select" style="width:auto;padding:7px 12px;font-size:0.86rem;">
-            <option value="modified" ${state.sortBy === 'modified' ? 'selected' : ''}>מיון: עדכון אחרון</option>
+          <select class="select" id="sort-select" style="width:auto;padding:7px 14px 7px 26px;font-size:0.86rem;">
+            <option value="modified" ${state.sortBy === 'modified' ? 'selected' : ''}>מיון: נוספו/עודכנו לאחרונה</option>
             <option value="name" ${state.sortBy === 'name' ? 'selected' : ''}>מיון: שם (א׳–ת׳)</option>
             <option value="type" ${state.sortBy === 'type' ? 'selected' : ''}>מיון: סוג קובץ</option>
           </select>
@@ -631,6 +672,7 @@ window.TeacherUI = (function () {
   function renderTypeFilterBar(list) {
     const filters = [
       { id: 'all', label: 'כל הסוגים' },
+      { id: 'recent14', label: '🆕 נוספו לאחרונה (14 ימים)' },
       { id: 'html', label: '🎮 משחקים ואפליקציות' },
       { id: 'doc', label: '📝 Word / Docs' },
       { id: 'pdf', label: '📕 PDF' },
@@ -649,22 +691,27 @@ window.TeacherUI = (function () {
     `;
   }
 
+  function applyTypeFilterOnly(list, tf) {
+    const cutoff14 = Date.now() - 14 * 24 * 60 * 60 * 1000;
+    return list.filter((c) => {
+      if (tf === 'recent14') {
+        const ms = c.modifiedTime ? Date.parse(c.modifiedTime) : 0;
+        return ms >= cutoff14;
+      }
+      const t = c.typeInfo.type;
+      const pt = c.paired ? c.paired.typeInfo.type : '';
+      if (tf === 'html') return t === 'html';
+      if (tf === 'pdf') return t === 'pdf' || pt === 'pdf';
+      if (tf === 'doc') return t === 'word' || t === 'gdoc' || pt === 'word' || pt === 'gdoc';
+      if (tf === 'slides') return t === 'slides' || t === 'gslide' || pt === 'slides' || pt === 'gslide';
+      if (tf === 'sheet') return t === 'excel' || t === 'gsheet';
+      if (tf === 'image') return t === 'image';
+      return true;
+    });
+  }
+
   function applyTypeFilterAndSort(list) {
-    let out = list;
-    const tf = state.activeTypeFilter;
-    if (tf !== 'all') {
-      out = out.filter((c) => {
-        const t = c.typeInfo.type;
-        const pt = c.paired ? c.paired.typeInfo.type : '';
-        if (tf === 'html') return t === 'html';
-        if (tf === 'pdf') return t === 'pdf' || pt === 'pdf';
-        if (tf === 'doc') return t === 'word' || t === 'gdoc' || pt === 'word' || pt === 'gdoc';
-        if (tf === 'slides') return t === 'slides' || t === 'gslide' || pt === 'slides' || pt === 'gslide';
-        if (tf === 'sheet') return t === 'excel' || t === 'gsheet';
-        if (tf === 'image') return t === 'image';
-        return true;
-      });
-    }
+    let out = state.activeTypeFilter !== 'all' ? applyTypeFilterOnly(list, state.activeTypeFilter) : list;
     out = [...out];
     out.sort((a, b) => {
       const aPin = state.pins.includes(a.id) ? 1 : 0;
@@ -718,6 +765,7 @@ window.TeacherUI = (function () {
         <div class="file-card-head">
           <div class="file-badges">
             ${typeBadge}
+            ${card.isRecent && !isArchived ? '<span class="badge badge-new">🆕 חדש</span>' : ''}
             ${shared ? '<span class="badge badge-shared">✓ משותף</span>' : ''}
             ${statusBadge}
           </div>
@@ -821,19 +869,52 @@ window.TeacherUI = (function () {
     `;
   }
 
+  function pushCurrentView(replaceDrawer = false) {
+    const snap = {
+      nav: state.activeNav,
+      subcat: state.activeSubcat,
+      typeFilter: state.activeTypeFilter,
+      search: state.searchQuery
+    };
+    if (replaceDrawer && history.state && history.state.overlay === 'drawer') {
+      try { history.replaceState(Object.assign({ hub: true }, snap), ''); } catch (e) {}
+      return;
+    }
+    if (window.AppController && window.AppController.pushView) {
+      window.AppController.pushView(snap);
+    }
+  }
+
+  function setSidebarOpen(open) {
+    if (open === state.sidebarOpen) return;
+    state.sidebarOpen = open;
+    if (open) {
+      if (window.AppController && window.AppController.pushOverlay) {
+        window.AppController.pushOverlay('drawer');
+      }
+    } else {
+      if (window.AppController && window.AppController.popOverlaySilently) {
+        window.AppController.popOverlaySilently('drawer');
+      }
+    }
+    renderWorkspace();
+  }
+
   // ==================== חיבור אירועים ====================
   function bindWorkspaceEvents() {
     const root = getRoot();
 
-    // ניווט בסרגל הצד
+    // ניווט בסרגל הצד ובסרגל המובייל התחתון
     root.querySelectorAll('[data-nav]').forEach((btn) => {
       btn.onclick = () => {
+        const wasDrawer = state.sidebarOpen;
         state.activeNav = btn.dataset.nav;
         state.activeSubcat = 'all';
         state.activeTypeFilter = 'all';
         state.searchQuery = '';
         state.visibleLimit = 60;
         state.sidebarOpen = false;
+        pushCurrentView(wasDrawer);
         renderWorkspace();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       };
@@ -844,7 +925,9 @@ window.TeacherUI = (function () {
         state.activeNav = btn.dataset.jump;
         state.activeSubcat = 'all';
         state.activeTypeFilter = 'all';
+        state.searchQuery = '';
         state.visibleLimit = 60;
+        pushCurrentView(false);
         renderWorkspace();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       };
@@ -853,8 +936,8 @@ window.TeacherUI = (function () {
     // תפריט מובייל
     const mobBtn = document.getElementById('btn-mobile-menu');
     const overlay = document.getElementById('sidebar-overlay');
-    if (mobBtn) mobBtn.onclick = () => { state.sidebarOpen = !state.sidebarOpen; renderWorkspace(); };
-    if (overlay) overlay.onclick = () => { state.sidebarOpen = false; renderWorkspace(); };
+    if (mobBtn) mobBtn.onclick = () => setSidebarOpen(!state.sidebarOpen);
+    if (overlay) overlay.onclick = () => setSidebarOpen(false);
 
     // חיפוש חכם
     const searchInput = document.getElementById('global-search-input');
@@ -864,18 +947,31 @@ window.TeacherUI = (function () {
         const val = e.target.value;
         clearTimeout(timer);
         timer = setTimeout(() => {
+          const hadSearch = !!state.searchQuery.trim();
           state.searchQuery = val;
           state.visibleLimit = 60;
+          if (!hadSearch && val.trim()) {
+            pushCurrentView(false);
+          } else if (hadSearch && val.trim() && history.state && history.state.hub) {
+            try {
+              history.replaceState(Object.assign({}, history.state, { search: val }), '');
+            } catch (err) {}
+          }
           renderWorkspace();
           const inp = document.getElementById('global-search-input');
           if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); }
         }, 160);
       };
     }
-    const clearSearch = document.getElementById('btn-clear-search') || document.getElementById('btn-clear-search-2');
-    if (clearSearch) clearSearch.onclick = () => { state.searchQuery = ''; renderWorkspace(); };
+    const doClearSearch = () => {
+      state.searchQuery = '';
+      pushCurrentView(false);
+      renderWorkspace();
+    };
+    const clearSearch = document.getElementById('btn-clear-search');
+    if (clearSearch) clearSearch.onclick = doClearSearch;
     const clearSearch2 = document.getElementById('btn-clear-search-2');
-    if (clearSearch2) clearSearch2.onclick = () => { state.searchQuery = ''; renderWorkspace(); };
+    if (clearSearch2) clearSearch2.onclick = doClearSearch;
 
     // בורר שנים
     const yearSel = document.getElementById('year-selector');
@@ -902,7 +998,23 @@ window.TeacherUI = (function () {
         state.activeNav = 'grade-d';
         state.activeTypeFilter = 'html';
         state.activeSubcat = 'all';
+        pushCurrentView(false);
         renderWorkspace();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+    }
+
+    // כפתור הצגת כל הקבצים האחרונים לפי תאריך (כלל הקטגוריות)
+    const seeAllRecent = document.getElementById('btn-see-all-recent');
+    if (seeAllRecent) {
+      seeAllRecent.onclick = () => {
+        state.activeNav = 'recent';
+        state.activeSubcat = 'all';
+        state.activeTypeFilter = 'all';
+        state.visibleLimit = 60;
+        pushCurrentView(false);
+        renderWorkspace();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       };
     }
 
@@ -923,7 +1035,7 @@ window.TeacherUI = (function () {
     const clsBtn = document.getElementById('btn-classroom-mode');
     if (clsBtn) clsBtn.onclick = toggleClassroom;
     const sbClsBtn = document.getElementById('btn-sidebar-classroom');
-    if (sbClsBtn) sbClsBtn.onclick = () => { state.sidebarOpen = false; toggleClassroom(); };
+    if (sbClsBtn) sbClsBtn.onclick = () => { setSidebarOpen(false); toggleClassroom(); };
     const exitCls = document.getElementById('btn-exit-classroom');
     if (exitCls) exitCls.onclick = toggleClassroom;
 
@@ -941,15 +1053,21 @@ window.TeacherUI = (function () {
     }
 
     // הגדרות / ארכיון / נגישות / יציאה מהירה
-    const openSettings = () => window.HubModals.openSettingsModal({
-      stats: state.stats,
-      includeArchive: state.includeArchive,
-      onToggleArchive: (checked) => {
-        state.includeArchive = checked;
-        reprocessCatalog();
+    const openSettings = () => {
+      if (state.sidebarOpen) {
+        state.sidebarOpen = false;
         renderWorkspace();
       }
-    });
+      window.HubModals.openSettingsModal({
+        stats: state.stats,
+        includeArchive: state.includeArchive,
+        onToggleArchive: (checked) => {
+          state.includeArchive = checked;
+          reprocessCatalog();
+          renderWorkspace();
+        }
+      });
+    };
     const setBtn = document.getElementById('btn-open-settings');
     if (setBtn) setBtn.onclick = openSettings;
     const bannerSet = document.getElementById('btn-banner-setup');
@@ -978,10 +1096,20 @@ window.TeacherUI = (function () {
 
     // תתי-קטגוריות, סינון סוג ומיון
     root.querySelectorAll('[data-subcat]').forEach((b) => {
-      b.onclick = () => { state.activeSubcat = b.dataset.subcat; state.visibleLimit = 60; renderWorkspace(); };
+      b.onclick = () => {
+        state.activeSubcat = b.dataset.subcat;
+        state.visibleLimit = 60;
+        pushCurrentView(false);
+        renderWorkspace();
+      };
     });
     root.querySelectorAll('[data-type-filter]').forEach((b) => {
-      b.onclick = () => { state.activeTypeFilter = b.dataset.typeFilter; state.visibleLimit = 60; renderWorkspace(); };
+      b.onclick = () => {
+        state.activeTypeFilter = b.dataset.typeFilter;
+        state.visibleLimit = 60;
+        pushCurrentView(false);
+        renderWorkspace();
+      };
     });
     const sortSel = document.getElementById('sort-select');
     if (sortSel) sortSel.onchange = (e) => { state.sortBy = e.target.value; renderWorkspace(); };
@@ -1107,5 +1235,41 @@ window.TeacherUI = (function () {
     }
   }
 
-  return { init };
+  function isSidebarOpen() {
+    return !!state.sidebarOpen;
+  }
+
+  function closeSidebarFromPop() {
+    state.sidebarOpen = false;
+    renderWorkspace();
+  }
+
+  function isOnCleanDashboard() {
+    return !!(
+      state.authenticated &&
+      state.activeNav === 'dashboard' &&
+      !state.searchQuery.trim() &&
+      !state.sidebarOpen
+    );
+  }
+
+  function restoreHistoryState(hState) {
+    if (!state.authenticated) return;
+    state.activeNav = hState.nav || 'dashboard';
+    state.activeSubcat = hState.subcat || 'all';
+    state.activeTypeFilter = hState.typeFilter || 'all';
+    state.searchQuery = hState.search || '';
+    state.visibleLimit = 60;
+    state.sidebarOpen = false;
+    renderWorkspace();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  return {
+    init,
+    isSidebarOpen,
+    closeSidebarFromPop,
+    isOnCleanDashboard,
+    restoreHistoryState
+  };
 })();

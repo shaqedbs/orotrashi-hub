@@ -3,6 +3,17 @@
  */
 window.HubModals = (function () {
   let activeBlobUrls = [];
+  let modalOpen = false;
+  let exitModalOpen = false;
+  let currentModalPushedOverlay = false;
+
+  function isModalOpen() {
+    return modalOpen;
+  }
+
+  function isExitModalOpen() {
+    return exitModalOpen;
+  }
 
   function escapeHtml(str) {
     return String(str == null ? '' : str)
@@ -37,15 +48,24 @@ window.HubModals = (function () {
     activeBlobUrls = [];
   }
 
-  function closeModal() {
+  function closeModal(fromPopState = false) {
+    const shouldPop = !fromPopState && currentModalPushedOverlay;
+    modalOpen = false;
+    exitModalOpen = false;
+    currentModalPushedOverlay = false;
     cleanupBlobs();
     const existing = document.getElementById('hub-modal-root');
     if (existing) existing.innerHTML = '';
     document.body.style.overflow = '';
+    if (shouldPop && window.AppController && window.AppController.popOverlaySilently) {
+      window.AppController.popOverlaySilently('modal');
+    }
   }
 
   function openModal(html, opts = {}) {
-    closeModal();
+    const wasPushed = currentModalPushedOverlay;
+    // סוגרים תוכן קודם בלי למשוך היסטוריה אם מחליפים מודל אחד באחר
+    cleanupBlobs();
     let root = document.getElementById('hub-modal-root');
     if (!root) {
       root = document.createElement('div');
@@ -60,16 +80,57 @@ window.HubModals = (function () {
         </div>
       </div>
     `;
+    modalOpen = true;
+    exitModalOpen = !!opts.isExitConfirm;
     document.body.style.overflow = 'hidden';
+
+    if (!opts.skipOverlayHistory && !wasPushed && window.AppController && window.AppController.pushOverlay) {
+      window.AppController.pushOverlay('modal');
+      currentModalPushedOverlay = true;
+    } else if (opts.skipOverlayHistory) {
+      currentModalPushedOverlay = false;
+    }
+
     const bd = document.getElementById('modal-backdrop');
     bd.addEventListener('click', (e) => {
-      if (e.target === bd) closeModal();
+      if (e.target === bd) closeModal(false);
     });
     return root;
   }
 
+  function openExitConfirmModal({ onStay, onExit }) {
+    openModal(`
+      <div class="modal-header">
+        <h3>יציאה מהאפליקציה</h3>
+        <button class="btn btn-sm btn-secondary" id="exit-x-btn">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;padding:24px 20px;">
+        <div style="font-size:2.4rem;margin-bottom:10px;">👋</div>
+        <h4 style="margin:0 0 8px;font-size:1.12rem;color:var(--navy-900);">לצאת ממרכז ההוראה?</h4>
+        <p style="margin:0 0 22px;color:var(--ink-500);font-size:0.92rem;">
+          האם ברצונך לצאת מהאפליקציה או להישאר במסך הראשי?
+        </p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-lg" id="exit-stay-btn" style="flex:1 1 150px;">הישאר באפליקציה</button>
+          <button class="btn btn-danger btn-lg" id="exit-leave-btn" style="flex:1 1 150px;">כן, צא מהאפליקציה</button>
+        </div>
+      </div>
+    `, { skipOverlayHistory: true, isExitConfirm: true });
+
+    const stay = () => {
+      closeModal(true);
+      if (onStay) onStay();
+    };
+    document.getElementById('exit-x-btn').onclick = stay;
+    document.getElementById('exit-stay-btn').onclick = stay;
+    document.getElementById('exit-leave-btn').onclick = () => {
+      closeModal(true);
+      if (onExit) onExit();
+    };
+  }
+
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Escape' && modalOpen) closeModal(false);
   });
 
   function buildAbsoluteUrl(query) {
@@ -524,6 +585,14 @@ window.HubModals = (function () {
       document.body.appendChild(root);
     }
 
+    if (!currentModalPushedOverlay && window.AppController && window.AppController.pushOverlay) {
+      window.AppController.pushOverlay('modal');
+      currentModalPushedOverlay = true;
+    }
+    modalOpen = true;
+    exitModalOpen = false;
+    document.body.style.overflow = 'hidden';
+
     const render = () => {
       root.innerHTML = `
         <div class="drawer-backdrop" id="cart-backdrop">
@@ -733,8 +802,11 @@ window.HubModals = (function () {
   return {
     escapeHtml,
     showToast,
+    isModalOpen,
+    isExitModalOpen,
     closeModal,
     openModal,
+    openExitConfirmModal,
     buildAbsoluteUrl,
     buildWhatsAppUrl,
     copyToClipboard,

@@ -355,9 +355,15 @@ window.CatalogProcessor = (function () {
     const { categoryId, subcategory } = assignCategory(primaryFile);
     const displayName = beautifyDisplayName(primaryFile);
     const sensitive = isSensitiveItem(primaryFile, categoryId, subcategory);
-    const latestMod = pairedFile && String(pairedFile.modifiedTime || '') > String(primaryFile.modifiedTime || '')
-      ? pairedFile.modifiedTime
-      : primaryFile.modifiedTime;
+    const times = [
+      primaryFile.modifiedTime,
+      primaryFile.createdTime,
+      pairedFile && pairedFile.modifiedTime,
+      pairedFile && pairedFile.createdTime
+    ].filter(Boolean).sort();
+    const latestTime = times.length ? times[times.length - 1] : '';
+    const latestMs = latestTime ? Date.parse(latestTime) : 0;
+    const isRecent = !!(latestMs && (Date.now() - latestMs) <= 7 * 24 * 60 * 60 * 1000);
 
     const pathParts = primaryFile.path.split('/');
     const subFolderPath = pathParts.length > 1
@@ -374,7 +380,9 @@ window.CatalogProcessor = (function () {
       folderLeaf,
       mimeType: primaryFile.mimeType,
       size: Number(primaryFile.size || 0),
-      modifiedTime: latestMod || '',
+      modifiedTime: latestTime,
+      createdTime: primaryFile.createdTime || '',
+      isRecent,
       webViewLink: primaryFile.webViewLink || `https://drive.google.com/file/d/${primaryFile.id}/view`,
       typeInfo: ti,
       categoryId,
